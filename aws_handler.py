@@ -2,9 +2,9 @@
 
 import json
 import os
+from collections.abc import Mapping
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Mapping
 
 import boto3
 
@@ -60,4 +60,3 @@ def lambda_handler(event, context) -> Mapping[str, str]:
                 SSEKMSKeyId=kms_key_id,
             )
     return {"status": "completed", "bucket": bucket, "key": key}
-

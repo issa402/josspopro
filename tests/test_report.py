@@ -4,11 +4,15 @@ from pathlib import Path
 
 from report import summarize_events, write_report
 
-
 CAMPAIGN = "Practice Campaign"
 
 
-def event(event_type="Clicked", user="a@example.test", campaign_id="guid-1", campaign=CAMPAIGN):
+def event(
+    event_type: str = "Clicked",
+    user: str | None = "a@example.test",
+    campaign_id: str = "guid-1",
+    campaign: str = CAMPAIGN,
+):
     return {
         "attributes": {
             "campaignname": campaign,
@@ -30,7 +34,13 @@ class FakeClient:
 class ReportTests(unittest.TestCase):
     def test_summarizes_rows_unique_users_and_masked_rows(self):
         summary = summarize_events(
-            [event(), event(user="A@example.test"), event(user="b@example.test"), event(user="***"), event(event_type="", user=None)],
+            [
+                event(),
+                event(user="A@example.test"),
+                event(user="b@example.test"),
+                event(user="***"),
+                event(event_type="", user=None),
+            ],
             CAMPAIGN,
         )
 

@@ -1,9 +1,9 @@
 """Validate Proofpoint events, calculate aggregates, and create an Excel report."""
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from functools import reduce
 from pathlib import Path
-from typing import Iterable, Mapping
 
 import xlsxwriter
 
@@ -28,9 +28,10 @@ State = tuple[frozenset[str], Mapping[str, int], Mapping[str, frozenset[str]], M
 
 def _add_event(state: State, row: Mapping[str, object], campaign: str) -> State:
     campaign_ids, event_rows, users_by_event, unidentified_rows = state
-    if not isinstance(row, Mapping) or not isinstance(row.get("attributes"), Mapping):
+    attributes_value = row.get("attributes") if isinstance(row, Mapping) else None
+    if not isinstance(attributes_value, Mapping):
         raise ValueError("A response row is missing its attributes object.")
-    attributes = row["attributes"]
+    attributes: Mapping[str, object] = attributes_value
     if attributes.get("campaignname") != campaign:
         raise ValueError("Proofpoint returned a row for a different campaign.")
 
@@ -99,7 +100,17 @@ def write_report(client, campaign: str, destination: Path) -> Path:
         sheet.write_string(0, 1, summary.campaign)
         sheet.write_string(1, 0, "Campaign GUID", header)
         sheet.write_string(1, 1, summary.campaign_id)
-        sheet.write_row(3, 0, ["Event type", "Event rows", "Distinct identifiable users", "Masked or missing ID rows"], header)
+        sheet.write_row(
+            3,
+            0,
+            [
+                "Event type",
+                "Event rows",
+                "Distinct identifiable users",
+                "Masked or missing ID rows",
+            ],
+            header,
+        )
         for row_number, metric in enumerate(summary.metrics, start=4):
             sheet.write_string(row_number, 0, metric.event_type)
             sheet.write_number(row_number, 1, metric.event_rows)
@@ -107,4 +118,3 @@ def write_report(client, campaign: str, destination: Path) -> Path:
             sheet.write_number(row_number, 3, metric.unidentified_rows)
         sheet.freeze_panes(4, 0)
     return output_path
-

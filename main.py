@@ -1,9 +1,9 @@
 """Command-line entry point for local Proofpoint report runs."""
 
 import argparse
+from collections.abc import Sequence
 from getpass import getpass
 from pathlib import Path
-from typing import Sequence
 
 from proofpoint_client import ProofpointClient
 from report import write_report
@@ -34,4 +34,3 @@ def run(arguments: Sequence[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(run())
-

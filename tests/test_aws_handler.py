@@ -14,12 +14,16 @@ class AwsHandlerTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "campaign_name"):
                     aws_handler.lambda_handler(event, SimpleNamespace(aws_request_id="request-1"))
 
-    @patch.dict(os.environ, {
-        "PROOFPOINT_SECRET_ID": "secret-id",
-        "PROOFPOINT_REGION": "US",
-        "REPORT_BUCKET": "private-bucket",
-        "REPORT_KMS_KEY_ID": "key-id",
-    }, clear=True)
+    @patch.dict(
+        os.environ,
+        {
+            "PROOFPOINT_SECRET_ID": "secret-id",
+            "PROOFPOINT_REGION": "US",
+            "REPORT_BUCKET": "private-bucket",
+            "REPORT_KMS_KEY_ID": "key-id",
+        },
+        clear=True,
+    )
     @patch("aws_handler.write_report")
     @patch("aws_handler.ProofpointClient")
     @patch("aws_handler.boto3.client")
@@ -44,12 +48,16 @@ class AwsHandlerTests(unittest.TestCase):
         self.assertEqual(upload["SSEKMSKeyId"], "key-id")
         self.assertEqual(result["status"], "completed")
 
-    @patch.dict(os.environ, {
-        "PROOFPOINT_SECRET_ID": "secret-id",
-        "PROOFPOINT_REGION": "US",
-        "REPORT_BUCKET": "private-bucket",
-        "REPORT_KMS_KEY_ID": "key-id",
-    }, clear=True)
+    @patch.dict(
+        os.environ,
+        {
+            "PROOFPOINT_SECRET_ID": "secret-id",
+            "PROOFPOINT_REGION": "US",
+            "REPORT_BUCKET": "private-bucket",
+            "REPORT_KMS_KEY_ID": "key-id",
+        },
+        clear=True,
+    )
     @patch("aws_handler.boto3.client")
     def test_rejects_malformed_secret(self, boto_client):
         boto_client.return_value.get_secret_value.return_value = {"SecretString": "{}"}

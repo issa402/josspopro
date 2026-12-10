@@ -1,11 +1,10 @@
 """Small, defensive client for the Proofpoint ZenGuide Results API."""
 
-from dataclasses import dataclass, field
 import json
-from typing import Iterator, Mapping
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass, field
 
 import requests
-
 
 HOSTS = {
     "US": "results.us.securityeducation.com",
@@ -93,4 +92,3 @@ class ProofpointClient:
             if not has_next_page:
                 return
         raise RuntimeError("Page limit reached before all results were retrieved.")
-

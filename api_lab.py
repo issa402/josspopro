@@ -4,7 +4,6 @@ import sys
 
 import requests
 
-
 URL = "https://httpbin.org/get"
 PARAMS = {"campaign": "Practice Campaign", "page": 1}
 HEADERS = {"Accept": "application/json"}
@@ -23,4 +22,3 @@ def run(send: bool = False) -> None:
 
 if __name__ == "__main__":
     run("--send" in sys.argv)
-
