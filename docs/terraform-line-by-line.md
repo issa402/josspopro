@@ -147,7 +147,13 @@ These plans check how the module evaluates. Provider mocks skip resource creatio
 
 ## .terraform.lock.hcl
 
-Terraform generates this file during initialization. The provider block identifies the selected source and exact version. The constraints record the version range used for selection. The hash list contains package checksums Terraform uses to verify provider downloads. Keep this generated file in Git and review its changes when upgrading the provider. The lockfile records dependencies, while state records managed infrastructure. [Terraform dependency lockfile](https://developer.hashicorp.com/terraform/language/files/dependency-lock)
+| [Source lines](../terraform/.terraform.lock.hcl) | What they do |
+| --- | --- |
+| 1–2 | Generated comments explain that Terraform maintains this file during initialization and may replace manual edits. |
+| 4–6 | Identify the provider by its full Registry address, record the exact selected version, and record the version range used for selection. |
+| 7–28 | List package checksums and close the provider block. `h1:` checksums describe provider package contents, and `zh:` checksums describe the published ZIP archives. There are multiple entries because provider packages differ across operating systems and processor architectures. |
+
+Keep the generated lockfile in Git and review its changes when upgrading the provider. The lockfile records dependencies, while state records managed infrastructure. [Terraform dependency lockfile](https://developer.hashicorp.com/terraform/language/files/dependency-lock)
 
 ## Check your understanding
 
