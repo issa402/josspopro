@@ -1,0 +1,7 @@
+aws_region        = "us-east-1"
+report_bucket     = "replace-with-a-globally-unique-bucket-name"
+proofpoint_region = "US"
+secret_arn        = "arn:aws:secretsmanager:us-east-1:123456789012:secret:example-AbCdEf"
+campaign_name     = "Replace with the exact campaign name"
+lambda_zip        = "../output/replace-with-actual-package-name.zip"
+schedule_enabled  = false

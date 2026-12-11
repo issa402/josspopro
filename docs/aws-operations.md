@@ -1,6 +1,6 @@
 # AWS Operations Guide
 
-This document explains the AWS adapter in `aws_handler.py`. It does not deploy resources. Work with your AWS/platform/security owners and use infrastructure as code before production.
+This document explains the AWS adapter in `aws_handler.py`. For the stack, approval boundaries, and commands, see the [Terraform deployment guide](../terraform/README.md).
 
 ## 1. Service responsibilities
 

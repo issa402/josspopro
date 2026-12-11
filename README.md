@@ -40,7 +40,7 @@ Work through the [hands-on Mac learning lab](docs/mac-learning-lab.md) to genera
 | Local CLI | Implemented and tested | `probe` and `report` are exercised without a live token. |
 | Lambda adapter | Implemented and tested with mocks | Secret retrieval and KMS-encrypted S3 upload arguments are verified locally. |
 | Live Proofpoint tenant | **Not verified here** | Confirm the current contract, fields, limits, tenant region, token permission, and results in your own tenant. |
-| AWS deployment | **Not included** | There is no Terraform, CloudFormation, SAM, CDK, bucket, KMS key, secret, role, or schedule in this repository. |
+| AWS deployment | **Terraform pilot included** | Creates Lambda, private KMS-encrypted S3 storage, IAM roles, logs, and a schedule that starts disabled. Supply an existing Secrets Manager secret. Live AWS verification is pending. |
 | Business metric approval | **Pending** | The code reports counts. Your reporting owner must approve campaign identity, event meanings, denominators, cutoffs, and masked-identity treatment. |
 
 The [Proofpoint reporting documentation](https://proofpoint.securityeducation.com/api/reporting/documentation/) and [OpenAPI file](https://proofpoint.securityeducation.com/api/reporting/openapi.yaml) are the intended vendor references. They were not reachable from the documentation build environment, so treat the request contract in this starter as a tenant-verification checklist, not as a substitute for the current vendor documentation.
@@ -186,6 +186,10 @@ The workbook does not currently calculate rates. A percentage requires an approv
 
 ## Documentation map
 
+- [Terraform deployment from Mac Terminal](terraform/README.md)
+- [Terraform line-by-line walkthrough](docs/terraform-line-by-line.md)
+- [Python line-by-line walkthrough, including tests](docs/python-line-by-line.md)
+
 - [Dashboard architecture and meeting questions](docs/dashboard-meeting-brief.md)
 - [Paste-ready Lucidchart architecture prompt](docs/lucidchart-prompt.md)
 
@@ -202,7 +206,7 @@ The workbook does not currently calculate rates. A percentage requires an approv
 4. Add retry/backoff tests and implementation using Proofpoint's current rate-limit guidance.
 5. Package and manually invoke a development Lambda with least-privilege roles.
 6. Add structured operational logs and an alarm/dead-letter destination without logging employee data.
-7. Add infrastructure as code and a schedule only after the manual path is reliable.
+7. Review the Terraform plan and enable the schedule after the manual AWS run is reliable.
 8. Store a versioned aggregate summary so Excel and any future dashboard use the same metric definitions.
 
 The goal is not merely “the script ran.” The goal is: **you can explain the request, defend the math, prove the tests, protect the data, and diagnose the job when it fails.**

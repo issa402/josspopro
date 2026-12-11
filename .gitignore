@@ -9,4 +9,10 @@ htmlcov/
 .env.*
 output/
 *.xlsx
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
 

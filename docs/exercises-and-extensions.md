@@ -173,11 +173,11 @@ This is a separate product feature, not a small string change. Define:
 - how two similarly named campaigns are distinguished;
 - how an operator overrides a bad automatic decision.
 
-### Extension H: infrastructure as code
+### Extension H: harden the Terraform pilot
 
 Goal: reproducibly create Lambda, bucket, KMS key, secret reference, roles, log group, alarms, dead-letter queue, and schedule.
 
-Use your organization's standard (Terraform, CloudFormation/SAM, or CDK). Run policy/security tooling in CI. Keep secret values outside state and templates. Include rollback and destroy/retention behavior.
+Start with the [Terraform pilot](../terraform/README.md), then adapt it to your team's approved backend, retention policy, and verification workflow. Test changes with mock plans. Keep secret values outside state and templates. Document rollback and teardown behavior.
 
 ## Things not to “improve” casually
 
