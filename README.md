@@ -194,6 +194,9 @@ The workbook does not currently calculate rates. A percentage requires an approv
 
 ## Documentation map
 
+- [Dashboard architecture and meeting questions](docs/dashboard-meeting-brief.md)
+- [Paste-ready Lucidchart architecture prompt](docs/lucidchart-prompt.md)
+
 - [Mastery guide](docs/mastery-guide.md): Python, HTTP, API, pagination, metrics, tests, privacy, and a complete execution trace.
 - [AWS operations guide](docs/aws-operations.md): packaging, configuration, IAM, Lambda, S3/KMS, scheduling, monitoring, and production gaps.
 - [Exercises and extensions](docs/exercises-and-extensions.md): progressive practice, change recipes, test-first extension plans, and mastery checks.
