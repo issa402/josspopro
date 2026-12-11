@@ -160,7 +160,7 @@ Before sharing it, compare its counts with the approved ZenGuide view for the sa
 | `pyproject.toml` | Tool policy | Coverage threshold and Ruff lint/format settings. |
 | `.gitignore` | Privacy and repository hygiene | Keeps virtual environments, caches, secrets, generated output, and workbooks out of Git. |
 
-For the detailed code tour and terminology, continue with [docs/mastery-guide.md](docs/mastery-guide.md).
+Read the inline comments in [terraform/lambda.tf](terraform/lambda.tf) next to [aws_handler.py](aws_handler.py). Follow `PROOFPOINT_SECRET_ID` from the Terraform environment settings to the Python function that reads the secret. Then follow the call to [report.py](report.py) to see where the workbook is written. For the full code tour and terminology, use the [mastery guide](docs/mastery-guide.md).
 
 ## The report's numbers
 

@@ -1,7 +1,14 @@
+# Copy this file to pilot.tfvars and replace the placeholders with your development settings.
 aws_region        = "us-east-1"
+# Use a bucket name that is available in your AWS partition.
 report_bucket     = "replace-with-a-globally-unique-bucket-name"
+# Choose your ZenGuide tenant region independently of the AWS region above.
 proofpoint_region = "US"
+# Paste the existing secret's full ARN. Keep the JWT itself out of this file.
 secret_arn        = "arn:aws:secretsmanager:us-east-1:123456789012:secret:example-AbCdEf"
+# Use the campaign name exactly as it appears in ZenGuide.
 campaign_name     = "Replace with the exact campaign name"
+# This path is relative to terraform/ when using -chdir=terraform.
 lambda_zip        = "../output/replace-with-actual-package-name.zip"
+# Keep recurring runs disabled until you verify a manual invocation.
 schedule_enabled  = false
