@@ -20,6 +20,8 @@ After working through this repository, you should be able to:
 
 ## Start here
 
+Work through the [hands-on Mac learning lab](docs/mac-learning-lab.md) to generate an Excel report from two synthetic API pages, test a failed run, and walk through the dashboard design.
+
 1. Complete the installation below.
 2. Run the test suite. This is safe and makes no live Proofpoint or AWS calls.
 3. Run `api_lab.py` without `--send` and explain the URL it prints.
