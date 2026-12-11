@@ -6,8 +6,8 @@ Diagnose from the outside in: command/input → client validation → network �
 
 | Symptom | Likely cause | Safe checks |
 |---|---|---|
-| `python` not found | Python is absent or command name differs | Try `python3` on macOS/Linux or `py -3` on Windows; verify a supported version. |
-| Cannot activate `.venv` in PowerShell | Execution-policy restriction | Run `.\.venv\Scripts\python.exe` directly; do not weaken machine-wide policy just for this project. |
+| `python` not found | The virtual environment may be inactive | In Mac Terminal, run `source .venv/bin/activate` from the repo folder. To check your base installation, run `python3 --version`. |
+| `.venv/bin/activate` not found | Wrong folder or environment has not been created | Use `pwd` to confirm you are in the repo folder. Create the environment with `python3 -m venv .venv`, then activate it. |
 | `ModuleNotFoundError` | Wrong interpreter or dependencies not installed | Check `python -c "import sys; print(sys.executable)"`; install with that interpreter's `-m pip`. |
 | Tests found `0` cases | Wrong working directory/discovery command | Run from repository root: `python -m unittest discover -s tests -v`. |
 | Ruff/coverage command missing | Runtime requirements installed, not development requirements | Install `requirements-dev.txt`. |

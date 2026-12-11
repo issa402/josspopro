@@ -64,33 +64,23 @@ EventBridge Scheduler ──> aws_handler.lambda_handler
 
 The entry point changes, but `ProofpointClient` and `write_report()` stay the same. That separation is the main architectural idea: interfaces handle terminal/AWS details; shared modules handle API and report behavior.
 
-## Install
+## Install on macOS
 
 Use Python 3.10 or newer. The project is currently exercised with Python 3.12. A virtual environment keeps these dependencies separate from the rest of your computer; see Python's official [virtual-environment guide](https://docs.python.org/3/tutorial/venv.html).
 
-### macOS or Linux
+Open Terminal and run these commands in zsh (the standard Mac shell) or Bash. If you already cloned the repo, open that folder and start at `python3 --version`.
 
 ```bash
 git clone https://github.com/issa402/josspopro.git
 cd josspopro
+python3 --version
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt
 ```
 
-### Windows PowerShell
-
-```powershell
-git clone https://github.com/issa402/josspopro.git
-Set-Location josspopro
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements-dev.txt
-```
-
-If PowerShell blocks activation, you can run `.\.venv\Scripts\python.exe` instead of `python` in every command. You do not need to weaken your machine-wide execution policy.
+Use `source .venv/bin/activate` again whenever you open a new Terminal window for this project. You can also run `./.venv/bin/python` directly.
 
 ## Prove the project works offline
 
@@ -134,7 +124,7 @@ Obtain the exact tenant region, exact campaign name, and a Results API JWT throu
 python main.py probe --region US --campaign "Exact campaign name"
 ```
 
-Valid region codes in this code are `US`, `EU`, `AP`, `CA`, and `IN`. Paste the JWT alone at the hidden prompt. Do not type `Bearer`; the client adds it. A successful probe prints only a row count and whether another page exists. It deliberately does not print response rows or user data.
+Use `--region US` if your ZenGuide tenant is in the US. Your Mac’s location does not determine which API host to use. The other supported codes are `EU`, `AP`, `CA`, and `IN`. Paste the JWT alone at the hidden prompt. The client adds `Bearer`. A successful probe prints a row count and whether another page exists.
 
 ## Lab 3: generate the workbook
 

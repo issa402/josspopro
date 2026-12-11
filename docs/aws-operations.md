@@ -74,16 +74,20 @@ AWS's Python secret guide lists `secretsmanager:GetSecretValue` as the required 
 - build a Lambda container image;
 - use AWS SAM/CDK/CloudFormation packaging.
 
-Build native dependencies on an environment compatible with the selected Lambda runtime and architecture. These current dependencies are pure Python, but do not assume future ones will be. Never upload `.venv`, tests, local workbooks, or `.env` files.
-
-A basic ZIP staging pattern on Linux is:
+You can prepare the ZIP from Mac Terminal. Lambda runs Linux, and the package must match the function's runtime and processor architecture. This example targets Python 3.12 on x86_64. For a Lambda function configured for arm64, use `manylinux_2_28_aarch64` and `manylinux2014_aarch64`. Choose the target based on the Lambda setting. [AWS Python ZIP packaging guide](https://docs.aws.amazon.com/lambda/latest/dg/python-package.html)
 
 ```bash
-mkdir -p build/package
-python -m pip install -r requirements.txt --target build/package
-cp api_lab.py aws_handler.py main.py proofpoint_client.py report.py build/package/
-cd build/package
-zip -r ../proofpoint-reporting.zip .
+source .venv/bin/activate
+package_dir="$(mktemp -d)"
+mkdir -p output
+package_zip="$(pwd)/output/proofpoint-reporting-$(basename "$package_dir").zip"
+
+python -m pip install -r requirements.txt --target "$package_dir" \
+  --platform manylinux_2_28_x86_64 --platform manylinux2014_x86_64 \
+  --implementation cp --python-version 3.12 --only-binary=:all: --no-compile &&
+  cp aws_handler.py proofpoint_client.py report.py "$package_dir/" &&
+  (cd "$package_dir" && zip -qr "$package_zip" .) &&
+  printf 'Created %s\n' "$package_zip"
 ```
 
 Treat this as a learning command, not a repeatable production pipeline. A real deployment should use a clean build directory, checksum the artifact, scan dependencies, and create resources through versioned infrastructure as code.
