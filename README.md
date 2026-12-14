@@ -20,6 +20,8 @@ After working through this repository, you should be able to:
 
 ## Start here
 
+For a meeting or live pilot walkthrough, use the [start-to-finish API rehearsal](docs/api-pilot-rehearsal.md). It includes a runnable Mac example and traces the token from the local prompt or AWS secret to the same Proofpoint request.
+
 Start with the [Proofpoint API and schema lab](docs/api-schema-lab.md) if you want to understand the request, `data`, `attributes`, and the JWT before using a live tenant.
 
 Work through the [hands-on Mac learning lab](docs/mac-learning-lab.md) to generate an Excel report from two synthetic API pages, test a failed run, and walk through the dashboard design.

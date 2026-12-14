@@ -1,10 +1,10 @@
-# Create the CloudWatch log group up front so Lambda only needs log-write permissions for CloudWatch.
+# Create the log group first, for example /aws/lambda/proofpoint-pilot, so Lambda only needs log-write access.
 resource "aws_cloudwatch_log_group" "report" {
   name              = "/aws/lambda/${var.name}"
   retention_in_days = 30
 }
 
-# The trust policy answers who may assume this role and receive temporary credentials.
+# The trust policy names who can assume the role, here lambda.amazonaws.com.
 resource "aws_iam_role" "lambda" {
   name = "${var.name}-lambda"
   assume_role_policy = jsonencode({
@@ -17,44 +17,44 @@ resource "aws_iam_role" "lambda" {
   })
 }
 
-# This policy answers what Lambda can do after assuming the role above.
+# The permission policy names what that role can do, for example s3:PutObject on the report prefix.
 resource "aws_iam_role_policy" "lambda" {
   role = aws_iam_role.lambda.id
   name = "reporting"
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = concat([
-      # Permit log writes only in streams belonging to this function's log group.
+      # Log permission stays under this function's group, such as /aws/lambda/proofpoint-pilot.
       {
         Effect   = "Allow"
         Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
         Resource = "${aws_cloudwatch_log_group.report.arn}:*"
       },
-      # The handler retrieves the JWT from this one existing Secrets Manager secret.
+      # GetSecretValue targets one secret ARN. Its stored JSON is shaped like {"jwt":"<raw-jwt>"}.
       {
         Effect   = "Allow"
         Action   = "secretsmanager:GetSecretValue"
         Resource = var.secret_arn
       },
-      # PutObject writes reports under the approved prefix. The role gains no report reader access here.
+      # PutObject can write proofpoint-reports/run-42.xlsx. It does not grant s3:GetObject.
       {
         Effect   = "Allow"
         Action   = "s3:PutObject"
         Resource = local.report_objects
       },
-      # Allow S3 to use the report key for encrypted uploads under that prefix.
+      # S3 can use the report KMS key to encrypt proofpoint-reports/run-42.xlsx.
       {
         Effect   = "Allow"
         Action   = ["kms:GenerateDataKey", "kms:Decrypt"]
         Resource = aws_kms_key.reports.arn
-        # These conditions require calls through regional S3 for report objects.
+        # Match the regional S3 service, for example s3.us-east-1.amazonaws.com, and the report object's ARN.
         Condition = {
           StringEquals = { "kms:ViaService" = "s3.${var.aws_region}.${data.aws_partition.current.dns_suffix}" }
           StringLike   = { "kms:EncryptionContext:aws:s3:arn" = local.report_objects }
         }
       }
       ], var.secret_kms_key_arn == null ? [] : [{
-        # When the secret has its own customer key, allow decrypt through Secrets Manager.
+        # If the secret uses a customer key, this grant lets Secrets Manager decrypt that secret's value.
         Effect   = "Allow"
         Action   = "kms:Decrypt"
         Resource = var.secret_kms_key_arn
@@ -68,22 +68,22 @@ resource "aws_iam_role_policy" "lambda" {
   })
 }
 
-# AWS runs the shared Python report code using this function's deployment ZIP.
+# The deployment ZIP contains the application, for example aws_handler.py and proofpoint_client.py.
 resource "aws_lambda_function" "report" {
   function_name = var.name
   role          = aws_iam_role.lambda.arn
-  # Hash the ZIP so Terraform can detect a code update even when the filename stays the same.
+  # Replacing pilot.zip with different bytes changes its SHA-256 hash and triggers a code update.
   filename         = var.lambda_zip
   source_code_hash = filebase64sha256(var.lambda_zip)
-  # The handler string names the Python module first and its function second.
+  # aws_handler.lambda_handler means open aws_handler.py and call its lambda_handler function.
   handler = "aws_handler.lambda_handler"
-  # Build for this Python version and Linux CPU architecture, including when building on a Mac.
+  # Even on Mac, build for the declared AWS target, here Python 3.12 on Linux x86_64.
   runtime       = "python3.12"
   architectures = ["x86_64"]
   memory_size   = 512
   timeout       = 300
 
-  # Pass references and settings to os.environ in aws_handler.py. The JWT stays in Secrets Manager.
+  # Example environment value: PROOFPOINT_SECRET_ID=<secret ARN>. The raw JWT lives in the secret.
   environment {
     variables = {
       PROOFPOINT_SECRET_ID = var.secret_arn
@@ -93,7 +93,7 @@ resource "aws_lambda_function" "report" {
     }
   }
 
-  # Check the ARN prefix before deployment to catch an account or region mismatch.
+  # For example, a us-west-2 secret ARN fails this check if the AWS deployment is set to us-east-1.
   lifecycle {
     precondition {
       condition = startswith(
@@ -104,6 +104,6 @@ resource "aws_lambda_function" "report" {
     }
   }
 
-  # The function's role reference orders role creation. This also waits for the attached permissions.
+  # The role reference orders role creation, and this dependency waits for its reporting policy too.
   depends_on = [aws_iam_role_policy.lambda]
 }

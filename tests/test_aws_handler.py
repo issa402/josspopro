@@ -1,4 +1,4 @@
-# JSON builds fake secrets. os.environ supplies Lambda configuration, and SimpleNamespace fakes its context.
+# json.dumps builds {"jwt":"test-token"}, and SimpleNamespace supplies a fake AWS request ID.
 import json
 import os
 import unittest
@@ -10,14 +10,14 @@ import aws_handler
 
 class AwsHandlerTests(unittest.TestCase):
     def test_rejects_missing_campaign(self):
-        # Exercise missing and blank campaign values with separate subtest results.
+        # Examples: a missing event, {}, and {"campaign_name":"  "} each raise a campaign error.
         for event in [None, {}, {"campaign_name": "  "}]:
             with self.subTest(event=event):
                 with self.assertRaisesRegex(ValueError, "campaign_name"):
                     aws_handler.lambda_handler(event, SimpleNamespace(aws_request_id="request-1"))
 
-    # Replace the environment with controlled settings so a developer's configuration cannot affect the
-    # test.
+    # Use fake environment settings such as PROOFPOINT_SECRET_ID="secret-id".
+    # clear=True isolates the test from any credential or AWS config in your terminal environment variables.
     @patch.dict(
         os.environ,
         {
@@ -28,27 +28,27 @@ class AwsHandlerTests(unittest.TestCase):
         },
         clear=True,
     )
-    # Mock the external dependencies in the module where the handler looks them up.
+    # Patch where the handler looks up each object, for example aws_handler.boto3.client.
     @patch("aws_handler.write_report")
     @patch("aws_handler.ProofpointClient")
     @patch("aws_handler.boto3.client")
     def test_reads_secret_generates_report_and_uploads_encrypted_object(self, boto_client, client_type, write_report):
-        # Give the AWS services separate fake clients. The SDK mock picks one using the service name.
+        # The mock returns one stand-in for "secretsmanager" and another for "s3".
         secret_client = Mock()
         secret_client.get_secret_value.return_value = {"SecretString": json.dumps({"jwt": "test-token"})}
         s3_client = Mock()
         boto_client.side_effect = lambda service: {"secretsmanager": secret_client, "s3": s3_client}[service]
 
-        # Write a few placeholder bytes so the handler can really open the expected temporary file.
+        # b"xlsx" is just enough for an openable file. The real workbook writer is mocked here.
         def make_report(_client, _campaign, path):
             path.write_bytes(b"xlsx")
             return path
 
-        # Run the stub report writer as part of this invocation with a synthetic event and context.
+        # Invoke with {"campaign_name":"Campaign"} and context.aws_request_id="request-1".
         write_report.side_effect = make_report
         result = aws_handler.lambda_handler({"campaign_name": "Campaign"}, SimpleNamespace(aws_request_id="request-1"))
 
-        # Inspect the actual client construction and upload arguments captured by the mocks.
+        # The fake JWT goes to the Proofpoint client. The S3 mock receives the encrypted upload settings.
         client_type.assert_called_once_with("US", "test-token")
         upload = s3_client.put_object.call_args.kwargs
         self.assertEqual(upload["Bucket"], "private-bucket")
@@ -67,7 +67,7 @@ class AwsHandlerTests(unittest.TestCase):
         },
         clear=True,
     )
-    # Use valid JSON that is missing the jwt field to exercise secret validation.
+    # A SecretString of "{}" parses as JSON but has no required jwt field.
     @patch("aws_handler.boto3.client")
     def test_rejects_malformed_secret(self, boto_client):
         boto_client.return_value.get_secret_value.return_value = {"SecretString": "{}"}
@@ -75,6 +75,6 @@ class AwsHandlerTests(unittest.TestCase):
             aws_handler.lambda_handler({"campaign_name": "Campaign"}, SimpleNamespace(aws_request_id="request-1"))
 
 
-# Make the file runnable as a standalone unittest module.
+# Run this test directly with Python when the repo root is on PYTHONPATH, or use unittest discovery.
 if __name__ == "__main__":
     unittest.main()

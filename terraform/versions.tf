@@ -1,28 +1,28 @@
-# Terraform treats every .tf file here as part of the same module.
+# Terraform loads versions.tf, variables.tf, and the other .tf files together as one module.
 terraform {
-  # The minimum CLI version supports the mock provider used in tests.
+  # Terraform 1.7 introduced mock providers, which this module's plan tests use.
   required_version = ">= 1.7, < 2.0"
-  # This declares which plugin Terraform should download to talk to AWS.
+  # The provider declaration tells Terraform to download hashicorp/aws to manage AWS resources.
   required_providers {
     aws = {
       source = "hashicorp/aws"
-      # Accept version 6 updates. The lockfile records the exact selected release.
+      # The version range accepts 6.x updates. The lockfile records the exact release selected.
       version = "~> 6.0"
     }
   }
 }
 
-# The AWS deployment region can differ from the ZenGuide tenant region.
+# For example, aws_region="us-east-1" is separate from proofpoint_region="EU".
 provider "aws" {
   region = var.aws_region
 }
 
-# Data blocks read facts. The partition supplies the ARN prefix and DNS suffix.
+# The AWS commercial partition supplies aws for ARNs and amazonaws.com for service endpoints.
 data "aws_partition" "current" {}
-# This lookup identifies the account behind the current AWS credentials.
+# The caller identity identifies the logged-in account, such as the fake test account 123456789012.
 data "aws_caller_identity" "current" {}
 
-# An object ARN identifies a file in a bucket. Two Lambda policy statements share this pattern.
+# Share the object ARN pattern, for example arn:aws:s3:::example-reports/proofpoint-reports/*.
 locals {
   report_objects = "${aws_s3_bucket.reports.arn}/proofpoint-reports/*"
 }
