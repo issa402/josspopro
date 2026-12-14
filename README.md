@@ -20,6 +20,8 @@ After working through this repository, you should be able to:
 
 ## Start here
 
+Start with the [Proofpoint API and schema lab](docs/api-schema-lab.md) if you want to understand the request, `data`, `attributes`, and the JWT before using a live tenant.
+
 Work through the [hands-on Mac learning lab](docs/mac-learning-lab.md) to generate an Excel report from two synthetic API pages, test a failed run, and walk through the dashboard design.
 
 1. Complete the installation below.
@@ -43,7 +45,7 @@ Work through the [hands-on Mac learning lab](docs/mac-learning-lab.md) to genera
 | AWS deployment | **Terraform pilot included** | Creates Lambda, private KMS-encrypted S3 storage, IAM roles, logs, and a schedule that starts disabled. Supply an existing Secrets Manager secret. Live AWS verification is pending. |
 | Business metric approval | **Pending** | The code reports counts. Your reporting owner must approve campaign identity, event meanings, denominators, cutoffs, and masked-identity treatment. |
 
-The [Proofpoint reporting documentation](https://proofpoint.securityeducation.com/api/reporting/documentation/) and [OpenAPI file](https://proofpoint.securityeducation.com/api/reporting/openapi.yaml) are the intended vendor references. They were not reachable from the documentation build environment, so treat the request contract in this starter as a tenant-verification checklist, not as a substitute for the current vendor documentation.
+The public [Proofpoint reporting documentation](https://proofpoint.securityeducation.com/api/reporting/documentation/) and [OpenAPI schema](https://proofpoint.securityeducation.com/api/reporting/openapi.yaml) describe the endpoint, authentication, filters, and response fields. Confirm the credential and actual results with an approved probe in your own tenant.
 
 ## Architecture in 60 seconds
 

@@ -1,0 +1,54 @@
+{
+  "data": [
+    {
+      "type": "phishing",
+      "id": 1,
+      "attributes": {
+        "campaignname": "Practice Campaign",
+        "campaign_guid": "practice-001",
+        "campaignstatus": "Completed",
+        "eventtype": "Email Click",
+        "useremailaddress": "alex@example.test",
+        "bounced": false
+      }
+    },
+    {
+      "type": "phishing",
+      "id": 2,
+      "attributes": {
+        "campaignname": "Practice Campaign",
+        "campaign_guid": "practice-001",
+        "campaignstatus": "Completed",
+        "eventtype": "Email Click",
+        "useremailaddress": "ALEX@example.test",
+        "bounced": null
+      }
+    },
+    {
+      "type": "phishing",
+      "id": 3,
+      "attributes": {
+        "campaignname": "Practice Campaign",
+        "campaign_guid": "practice-001",
+        "campaignstatus": "Completed",
+        "eventtype": "Email Click",
+        "useremailaddress": "******"
+      }
+    },
+    {
+      "type": "phishing",
+      "id": 4,
+      "attributes": {
+        "campaignname": "Practice Campaign",
+        "campaign_guid": "practice-001",
+        "campaignstatus": "Completed",
+        "eventtype": "No Action",
+        "useremailaddress": "sam@example.test",
+        "bounced": true
+      }
+    }
+  ],
+  "links": {
+    "next": null
+  }
+}
