@@ -20,6 +20,8 @@ After working through this repository, you should be able to:
 
 ## Start here
 
+Want to practice adding a field? Follow [the attribute-to-Excel walkthrough](#add-an-api-attribute-and-preview-it-in-excel). It runs offline with synthetic rows.
+
 For a meeting or live pilot walkthrough, use the [start-to-finish API rehearsal](docs/api-pilot-rehearsal.md). It includes a runnable Mac example and traces the token from the local prompt or AWS secret to the same Proofpoint request.
 
 Start with the [Proofpoint API and schema lab](docs/api-schema-lab.md) if you want to understand the request, `data`, `attributes`, and the JWT before using a live tenant.
@@ -145,6 +147,60 @@ python main.py report --region US --campaign "Exact campaign name" --output outp
 ```
 
 Before sharing it, compare its counts with the approved ZenGuide view for the same campaign, population, and cutoff. A technically successful download is not proof that the business definition is correct.
+
+## Add an API attribute and preview it in Excel
+
+**Add a returned field in [report.py](report.py)** if Proofpoint already includes it under each row's `attributes`. The API client already passes the whole row through. Change [proofpoint_client.py](proofpoint_client.py) when the vendor requires a different endpoint or query parameter to return the data. To add fake records or values for practice, edit [examples/phishing-page.json](examples/phishing-page.json), under each row's `attributes`.
+
+For example, the fixture has `"bounced": true`, `false`, `null`, and an omitted `bounced` key. Follow the Phishing operation's response schema to `phishing_response` → `data.items` → `attributes` → `Phishing` to check the documented type and meaning. [Proofpoint OpenAPI schema](https://proofpoint.securityeducation.com/api/reporting/openapi.yaml)
+
+```python
+bounced = attributes.get("bounced")
+if bounced is True:
+    print("This event row is explicitly flagged as bounced.")
+```
+
+The lookup belongs after `_add_event()` validates `attributes` in `report.py`. Use `is True` so the text `"false"` cannot accidentally count as a bounce. `.get()` returns `None` for both null and missing values. Use `"bounced" in attributes` if you need to distinguish those two cases.
+
+**To ship a “Bounced event rows” column**, add a per-event-type bounce counter to `State` and initialize it in `summarize_events()`. Update it in `_add_event()` only when the flag is `True`, carry it through both return branches, and expose the count on each `EventMetric`. Then add `"Bounced event rows"` to the workbook header and write `sheet.write_number(row_number, 4, metric.bounced_rows)` in the workbook loop. The zero-based column index 4 means Excel column E. Test with true, false, null, missing, and string values in [tests/test_report.py](tests/test_report.py). This counts rows, so repeated events may count more than once.
+
+### Run the mock Excel demo on your Mac
+
+The project already has a [full HTTP-mock rehearsal](docs/api-pilot-rehearsal.md#4-run-the-whole-flow-without-an-account). This shorter example lets you try the new field and create an Excel workbook without a JWT. It calls the existing report writer for **Campaign Summary** and writes a separate **Attribute Preview** workbook with the extra count. The production workbook layout stays the same.
+
+From the repo root after [macOS setup](#install-on-macos), paste:
+
+```zsh
+source .venv/bin/activate
+python - <<'PY'
+import json
+from pathlib import Path
+from unittest.mock import Mock
+
+import xlsxwriter
+
+from report import write_report
+
+rows = json.loads(Path("examples/phishing-page.json").read_text(encoding="utf-8"))["data"]
+client = Mock()
+client.iter_events.return_value = iter(rows)
+summary_path = write_report(client, "Practice Campaign", Path("output/mock-summary.xlsx"))
+
+bounced_rows = sum(row["attributes"].get("bounced") is True for row in rows)
+preview_path = Path("output/mock-attribute-preview.xlsx")
+with xlsxwriter.Workbook(str(preview_path)) as book:
+    sheet = book.add_worksheet("Attribute Preview")
+    sheet.set_column("A:A", 26)
+    sheet.write_string(0, 0, "Bounced event rows")
+    sheet.write_number(0, 1, bounced_rows)  # B1 in Excel
+
+print(f"{summary_path}, {preview_path}")
+print(f"Bounced event rows: {bounced_rows}")
+PY
+open output/mock-summary.xlsx output/mock-attribute-preview.xlsx
+```
+
+In the summary, **Email Click** has **3 event rows, 1 identifiable user, and 1 masked row**. In the preview, **B1 is 1**, because exactly one fixture row has `"bounced": true`. Try setting a second fixture row to `true` and rerun. The preview should show **2** while the event-row totals stay the same.
 
 ## What each file does
 
